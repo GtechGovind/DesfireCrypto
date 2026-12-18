@@ -1,0 +1,39 @@
+pipeline:
+  id: pipeline_GtechGovind_DesfireCrypto_build_c40a
+  name: pipeline_GtechGovind_DesfireCrypto_build_c40a
+  stages:
+    - name: Build and Test
+      id: build_and_test
+      runtime: cloud
+      platform:
+        os: linux
+        arch: amd64
+      clone:
+        enabled: true
+      cache:
+        enabled: true
+      steps:
+        - name: Configure
+          id: configure
+          run:
+            shell: bash
+            script: cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release
+        - name: Build
+          id: build
+          run:
+            shell: bash
+            script: cmake --build build --parallel
+        - name: Test
+          id: test
+          run:
+            shell: bash
+            script: |-
+              export CI=true
+              mkdir -p .harness/reports
+              ctest --test-dir build --output-on-failure --output-junit .harness/reports/junit.xml
+            report:
+              type: junit
+              paths:
+                - .harness/reports/junit.xml
+  tags:
+    onboarding: "true"
